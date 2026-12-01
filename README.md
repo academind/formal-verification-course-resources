@@ -11,7 +11,7 @@ All examples share one tiny system. A venue has a limited number of seats, custo
 | [`tla`](tla) | TLA+ (TLC) | Two customers race for the last seat. TLC finds the overbooking and prints the step-by-step trace. Booking in one atomic step fixes it. |
 | [`quint`](quint) | Quint | The same race in Quint, TLA+'s typed sibling. |
 | [`dafny`](dafny) | Dafny | Pre- and postconditions on `Book`, a loop invariant in `CountBooked`, and the off-by-one bug the verifier rejects. Also `Abs` from Dafny's own guide. |
-| [`lean`](lean) | Lean 4 | A proof that booking never overbooks, for any number of bookings, and a false theorem the kernel rejects. |
+| [`lean`](lean) | Lean 4 | A proof that booking never overbooks, for any number of bookings, and a false claim Lean refuses to accept, showing the case it cannot prove. |
 | [`kani`](kani) | Kani (Rust) | A refund calculation that passes its unit test but overflows. Kani finds it by checking every possible input. |
 | [`verus`](verus) | Verus (Rust) | `Book` with a contract proved over Rust code. |
 | [`python`](python) | Hypothesis | Property-based testing finds a group-booking bug and shrinks it to the smallest failing example. A model-based (stateful) test finds a second bug. |

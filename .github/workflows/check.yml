@@ -1,0 +1,89 @@
+name: Check examples
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  TLA_VERSION: v1.8.0
+  QUINT_VERSION: 0.35.0
+  DAFNY_VERSION: 4.11.0
+  KANI_VERSION: 0.68.0
+  VERUS_RELEASE: release/0.2026.11.29.f823b28
+  VERUS_RUST: 1.100.0
+  HYPOTHESIS_VERSION: 6.170.27
+
+jobs:
+  tla:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: curl -fsSL -o "$RUNNER_TEMP/tla2tools.jar" "https://github.com/tlaplus/tlaplus/releases/download/$TLA_VERSION/tla2tools.jar"
+      - run: scripts/check.sh tla
+        env:
+          TLA2TOOLS: ${{ runner.temp }}/tla2tools.jar
+
+  quint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: npm install --global "@informalsystems/quint@$QUINT_VERSION"
+      - run: scripts/check.sh quint
+
+  dafny:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dafny-lang/setup-dafny-action@v1.9.1
+        with:
+          dafny-version: ${{ env.DAFNY_VERSION }}
+      - run: scripts/check.sh dafny
+
+  lean:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: scripts/check.sh lean
+
+  kani:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          cargo install --locked "kani-verifier@$KANI_VERSION"
+          cargo kani setup
+      - run: scripts/check.sh kani
+
+  verus:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          gh release download "$VERUS_RELEASE" --repo verus-lang/verus --pattern '*x86-linux.zip' --output "$RUNNER_TEMP/verus.zip"
+          unzip -q "$RUNNER_TEMP/verus.zip" -d "$RUNNER_TEMP"
+          rustup install "$VERUS_RUST-x86_64-unknown-linux-gnu"
+          echo "$RUNNER_TEMP/verus-x86-linux" >> "$GITHUB_PATH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: scripts/check.sh verus
+
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install "hypothesis==$HYPOTHESIS_VERSION" pytest
+      - run: scripts/check.sh python

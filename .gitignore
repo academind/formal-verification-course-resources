@@ -1,0 +1,7 @@
+tla/states/
+tla/*_TTrace_*
+lean/.lake/
+kani/target/
+__pycache__/
+.pytest_cache/
+.hypothesis/

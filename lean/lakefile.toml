@@ -1,0 +1,5 @@
+name = "LastSeat"
+defaultTargets = ["LastSeat"]
+
+[[lean_lib]]
+name = "LastSeat"

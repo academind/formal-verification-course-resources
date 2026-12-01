@@ -1,0 +1,21 @@
+# Formal Verification: Course Resources
+
+The examples shown in Academind's formal verification course on Infinite. Every snippet in the course comes from this repository, and CI checks each one on every push. Correct versions must verify; the buggy versions must fail with the error the course shows.
+
+All examples share one tiny system. A venue has a limited number of seats, customers book them, and the rule that must always hold is:
+
+> Never more bookings than seats.
+
+| Folder | Tool | What it shows |
+|---|---|---|
+| [`tla`](tla) | TLA+ (TLC) | Two customers race for the last seat. TLC finds the overbooking and prints the step-by-step trace. Booking in one atomic step fixes it. |
+| [`quint`](quint) | Quint | The same race in Quint, TLA+'s typed sibling. |
+| [`dafny`](dafny) | Dafny | Pre- and postconditions on `Book`, a loop invariant in `CountBooked`, and the off-by-one bug the verifier rejects. Also `Abs` from Dafny's own guide. |
+| [`lean`](lean) | Lean 4 | A proof that booking never overbooks, for any number of bookings, and a false theorem the kernel rejects. |
+| [`kani`](kani) | Kani (Rust) | A refund calculation that passes its unit test but overflows. Kani finds it by checking every possible input. |
+| [`verus`](verus) | Verus (Rust) | `Book` with a contract proved over Rust code. |
+| [`python`](python) | Hypothesis | Property-based testing finds a group-booking bug and shrinks it to the smallest failing example. A model-based (stateful) test finds a second bug. |
+
+## Running the checks
+
+[`scripts/check.sh`](scripts/check.sh) runs the checks for the tools you name, for example `scripts/check.sh dafny lean`. Each tool's install is in [the CI workflow](.github/workflows/check.yml).

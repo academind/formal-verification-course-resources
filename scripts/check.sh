@@ -59,7 +59,7 @@ tla() {
   cd "$root/tla"
   fails_with "TLC finds the last-seat race" "Invariant NoOverbooking is violated" \
     java -cp "$TLA2TOOLS" tlc2.TLC -config LastSeat.cfg LastSeat.tla
-  passes "TLC checks the fixed booking" \
+  passes_with "TLC checks the fixed booking" "No error has been found." \
     java -cp "$TLA2TOOLS" tlc2.TLC -config LastSeatFixed.cfg LastSeatFixed.tla
   counts "one customer" customers-1 "3 states generated, 3 distinct states found"
   counts "two customers" customers-2 "15 states generated, 13 distinct states found"
@@ -115,12 +115,21 @@ verus() {
   fails_with "Verus rejects the off-by-one booking" "postcondition not satisfied" command verus booking_bug.rs
 }
 
+with_steps() {
+  local output status
+  output="$("$@" 2>&1)"
+  status=$?
+  printf '%s\nsteps: %s\n' "$output" "$(sed -n 's/^E *state\.\(book\|cancel\)/\1/p' <<<"$output" | paste -sd ' ')"
+  return "$status"
+}
+
 python() {
   cd "$root/python"
   fails_with "Hypothesis finds the group overbooking" "groups=[['a', 'aa']]" \
     env PYTHONPATH=bug python -m pytest -q tests/test_venue.py
-  fails_with "the model-based test finds the rebooking bug" "AssertionError: assert False == True" \
-    env PYTHONPATH=bug python -m pytest -q tests/test_venue_model.py
+  fails_with "the model-based test finds the rebooking bug" \
+    "steps: book(customer='alice') book(customer='bob') book(customer='alice')" \
+    with_steps env PYTHONPATH=bug python -m pytest -q tests/test_venue_model.py
   passes "the fixed venue passes every test" env PYTHONPATH=fixed python -m pytest -q tests
 }
 

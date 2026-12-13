@@ -8,8 +8,8 @@ All examples share one tiny system. A venue has a limited number of seats, custo
 
 | Folder | Tool | What it shows |
 |---|---|---|
-| [`tla`](tla) | TLA+ (TLC) | Two customers race for the last seat. TLC finds the overbooking and prints the step-by-step trace. Booking in one atomic step fixes it. |
-| [`quint`](quint) | Quint | The same race in Quint, TLA+'s typed sibling. |
+| [`tla`](tla) | TLA+ (TLC) | Two customers race for the last seat. TLC finds the overbooking and prints the step-by-step trace. Booking in one atomic step fixes it. The [`sizes`](tla/sizes) configs count the race model's states with two, three and four customers. |
+| [`quint`](quint) | Quint | The same race in Quint, TLA+'s typed sibling, found by its model checker (`quint verify`). |
 | [`dafny`](dafny) | Dafny | Pre- and postconditions on `Book`, a loop invariant in `CountBooked`, and the off-by-one bug the verifier rejects. Also `Abs` from Dafny's own guide. |
 | [`lean`](lean) | Lean 4 | A proof that booking never overbooks, for any number of bookings, and a false claim Lean refuses to accept, showing the case it cannot prove. |
 | [`kani`](kani) | Kani (Rust) | A refund calculation that passes its unit test but overflows. Kani finds it by checking every possible input. |

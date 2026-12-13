@@ -59,6 +59,9 @@ tla() {
   cd "$root/tla"
   fails_with "TLC finds the last-seat race" "Invariant NoOverbooking is violated" \
     java -cp "$TLA2TOOLS" tlc2.TLC -config LastSeat.cfg LastSeat.tla
+  fails_with "TLC prints the race's trace" \
+    "trace: Check(alice) -> Check(bob) -> Book(alice) -> Book(bob), booked = {alice, bob}" \
+    with_trace java -cp "$TLA2TOOLS" tlc2.TLC -config LastSeat.cfg LastSeat.tla
   passes_with "TLC checks the fixed booking" "No error has been found." \
     java -cp "$TLA2TOOLS" tlc2.TLC -config LastSeatFixed.cfg LastSeatFixed.tla
   counts "one customer" customers-1 "3 states generated, 3 distinct states found"
@@ -71,6 +74,16 @@ tla() {
     java -cp "$TLA2TOOLS" tlc2.TLC -config seats/two-customers-two-seats.cfg LastSeat.tla
   fails_with "TLC finds overbooking with three customers and two seats" "Invariant NoOverbooking is violated" \
     java -cp "$TLA2TOOLS" tlc2.TLC -config seats/three-customers-two-seats.cfg LastSeat.tla
+}
+
+with_trace() {
+  local output status
+  output="$("$@" 2>&1)"
+  status=$?
+  printf '%s\ntrace: %s, %s\n' "$output" \
+    "$(sed -n 's/^State [0-9]*: <\([A-Za-z]*([a-z]*)\) .*/\1/p' <<<"$output" | paste -sd ' ' | sed 's/ / -> /g')" \
+    "$(grep -o 'booked = .*' <<<"$output" | tail -n 1)"
+  return "$status"
 }
 
 counts() {

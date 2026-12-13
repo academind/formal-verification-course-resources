@@ -21,6 +21,23 @@ passes() {
   fi
 }
 
+passes_with() {
+  local name="$1" expected="$2"
+  shift 2
+  if ! output="$("$@" 2>&1)"; then
+    echo "FAIL $name: expected success"
+    echo "$output"
+    failures=$((failures + 1))
+  elif grep -qF -- "$expected" <<<"$output"; then
+    echo "ok   $name (prints: $expected)"
+    show "$name" "$output"
+  else
+    echo "FAIL $name: passed without \"$expected\""
+    echo "$output"
+    failures=$((failures + 1))
+  fi
+}
+
 fails_with() {
   local name="$1" expected="$2"
   shift 2
@@ -44,10 +61,21 @@ tla() {
     java -cp "$TLA2TOOLS" tlc2.TLC -config LastSeat.cfg LastSeat.tla
   passes "TLC checks the fixed booking" \
     java -cp "$TLA2TOOLS" tlc2.TLC -config LastSeatFixed.cfg LastSeatFixed.tla
-  for customers in 2 3 4; do
-    passes "TLC counts the race model's states with $customers customers" \
-      java -cp "$TLA2TOOLS" tlc2.TLC -config "sizes/customers-$customers.cfg" LastSeat.tla
-  done
+  counts "one customer" customers-1 "3 states generated, 3 distinct states found"
+  counts "two customers" customers-2 "15 states generated, 13 distinct states found"
+  counts "three customers" customers-3 "106 states generated, 69 distinct states found"
+  counts "four customers" customers-4 "797 states generated, 385 distinct states found"
+  passes "TLC finds no overbooking with one customer and one seat" \
+    java -cp "$TLA2TOOLS" tlc2.TLC -config seats/one-customer-one-seat.cfg LastSeat.tla
+  passes "TLC finds no overbooking with two customers and two seats" \
+    java -cp "$TLA2TOOLS" tlc2.TLC -config seats/two-customers-two-seats.cfg LastSeat.tla
+  fails_with "TLC finds overbooking with three customers and two seats" "Invariant NoOverbooking is violated" \
+    java -cp "$TLA2TOOLS" tlc2.TLC -config seats/three-customers-two-seats.cfg LastSeat.tla
+}
+
+counts() {
+  passes_with "TLC counts the race model's states with $1" "$3" \
+    java -cp "$TLA2TOOLS" tlc2.TLC -config "sizes/$2.cfg" LastSeat.tla
 }
 
 quint() {

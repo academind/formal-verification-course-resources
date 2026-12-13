@@ -14,7 +14,7 @@ All examples share one tiny system. A venue has a limited number of seats, custo
 | [`lean`](lean) | Lean 4 | A proof that booking never overbooks, for any number of bookings, and a false claim Lean refuses to accept, showing the case it cannot prove. |
 | [`kani`](kani) | Kani (Rust) | A refund calculation that passes its unit test but overflows. Kani finds it by checking every possible input. |
 | [`verus`](verus) | Verus (Rust) | `Book` with a contract proved over Rust code. |
-| [`python`](python) | Hypothesis | Property-based testing finds a group-booking bug and shrinks it to the smallest failing example. A model-based (stateful) test finds a second bug. |
+| [`python`](python) | Hypothesis | Property-based testing finds a group-booking bug and shrinks it to the smallest failing example, one seat and one group of two (`seats=1, groups=[['a', 'aa']]`). A model-based (stateful) test finds a second bug: book alice, book bob, book alice again, where the venue says no and the model says yes. The [`conftest.py`](python/tests/conftest.py) derandomizes Hypothesis, so every run prints the same examples. |
 
 ## Running the checks
 

@@ -117,9 +117,9 @@ verus() {
 
 python() {
   cd "$root/python"
-  fails_with "Hypothesis finds the group overbooking" "test_never_overbooked" \
+  fails_with "Hypothesis finds the group overbooking" "groups=[['a', 'aa']]" \
     env PYTHONPATH=bug python -m pytest -q tests/test_venue.py
-  fails_with "the model-based test finds the rebooking bug" "TestVenueMatchesModel" \
+  fails_with "the model-based test finds the rebooking bug" "AssertionError: assert False == True" \
     env PYTHONPATH=bug python -m pytest -q tests/test_venue_model.py
   passes "the fixed venue passes every test" env PYTHONPATH=fixed python -m pytest -q tests
 }

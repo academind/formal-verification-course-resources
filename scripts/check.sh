@@ -41,12 +41,12 @@ fails_with() {
 tla() {
   cd "$root/tla"
   fails_with "TLC finds the last-seat race" "Invariant NoOverbooking is violated" \
-    java -cp "$TLA2TOOLS" tlc2.TLC -workers auto -config LastSeat.cfg LastSeat.tla
+    java -cp "$TLA2TOOLS" tlc2.TLC -config LastSeat.cfg LastSeat.tla
   passes "TLC checks the fixed booking" \
-    java -cp "$TLA2TOOLS" tlc2.TLC -workers auto -config LastSeatFixed.cfg LastSeatFixed.tla
+    java -cp "$TLA2TOOLS" tlc2.TLC -config LastSeatFixed.cfg LastSeatFixed.tla
   for customers in 2 3 4; do
     passes "TLC counts the race model's states with $customers customers" \
-      java -cp "$TLA2TOOLS" tlc2.TLC -workers auto -config "sizes/customers-$customers.cfg" LastSeat.tla
+      java -cp "$TLA2TOOLS" tlc2.TLC -config "sizes/customers-$customers.cfg" LastSeat.tla
   done
 }
 

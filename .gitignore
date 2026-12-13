@@ -5,3 +5,4 @@ kani/target/
 __pycache__/
 .pytest_cache/
 .hypothesis/
+_apalache-out/

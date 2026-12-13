@@ -18,5 +18,5 @@ module lastSeatFixed {
 
   action step = nondet c = CUSTOMERS.oneOf() book(c)
 
-  val noOverbooking = booked.size() <= SEATS
+  invariant noOverbooking = booked.size() <= SEATS
 }

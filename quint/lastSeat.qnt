@@ -28,5 +28,5 @@ module lastSeat {
 
   action step = nondet c = CUSTOMERS.oneOf() any { check(c), book(c) }
 
-  val noOverbooking = booked.size() <= SEATS
+  invariant noOverbooking = booked.size() <= SEATS
 }

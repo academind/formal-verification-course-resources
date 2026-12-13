@@ -49,9 +49,8 @@ tla() {
 quint() {
   cd "$root/quint"
   fails_with "Quint finds the last-seat race" "[violation]" \
-    command quint run lastSeat.qnt --invariant=noOverbooking --max-steps=10 --max-samples=10000
-  passes "Quint finds no overbooking in the fixed booking" \
-    command quint run lastSeatFixed.qnt --invariant=noOverbooking --max-steps=10 --max-samples=10000
+    command quint verify lastSeat.qnt
+  passes "Quint verifies the fixed booking" command quint verify lastSeatFixed.qnt --apalache-config=apalache.json
 }
 
 dafny() {

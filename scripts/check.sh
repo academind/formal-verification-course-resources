@@ -52,7 +52,7 @@ tla() {
 
 quint() {
   cd "$root/quint"
-  fails_with "Quint finds the last-seat race" "[violation]" \
+  fails_with "Quint finds the last-seat race" "❌ noOverbooking" \
     command quint verify lastSeat.qnt
   passes "Quint verifies the fixed booking" command quint verify lastSeatFixed.qnt --apalache-config=apalache.json
 }

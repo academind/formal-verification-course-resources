@@ -8,6 +8,7 @@ on:
 env:
   TLA_VERSION: v1.8.0
   QUINT_VERSION: 0.35.0
+  QUINT_EVALUATOR: v0.8.0
   DAFNY_VERSION: 4.11.0
   KANI_VERSION: 0.68.0
   VERUS_RELEASE: release/0.2026.11.29.f823b28
@@ -40,6 +41,11 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --global "@informalsystems/quint@$QUINT_VERSION"
+      - run: |
+          mkdir -p "$HOME/.quint/rust-evaluator-$QUINT_EVALUATOR"
+          gh release download "evaluator/$QUINT_EVALUATOR" --repo quint-co/quint --pattern 'quint_evaluator-x86_64-unknown-linux-gnu.tar.gz' --output - | tar -xz -C "$HOME/.quint/rust-evaluator-$QUINT_EVALUATOR"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: scripts/check.sh quint
 
   dafny:

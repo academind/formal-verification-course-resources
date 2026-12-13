@@ -18,4 +18,4 @@ All examples share one tiny system. A venue has a limited number of seats, custo
 
 ## Running the checks
 
-[`scripts/check.sh`](scripts/check.sh) runs the checks for the tools you name, for example `scripts/check.sh dafny lean`. Each tool's install is in [the CI workflow](.github/workflows/check.yml).
+[`scripts/check.sh`](scripts/check.sh) runs the checks for the tools you name, for example `scripts/check.sh dafny lean`. Each tool's install is in [the CI workflow](.github/workflows/check.yml). Every check prints its tool's full output, folded under its name in the CI log; the course copies its outputs from there.

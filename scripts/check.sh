@@ -4,11 +4,16 @@ set -uo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 failures=0
 
+show() {
+  printf '::group::output: %s\n%s\n::endgroup::\n' "$1" "$2"
+}
+
 passes() {
   local name="$1"
   shift
   if output="$("$@" 2>&1)"; then
     echo "ok   $name"
+    show "$name" "$output"
   else
     echo "FAIL $name: expected success"
     echo "$output"
@@ -25,6 +30,7 @@ fails_with() {
     failures=$((failures + 1))
   elif grep -qF -- "$expected" <<<"$output"; then
     echo "ok   $name (fails with: $expected)"
+    show "$name" "$output"
   else
     echo "FAIL $name: failed without \"$expected\""
     echo "$output"

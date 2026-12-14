@@ -110,7 +110,8 @@ dafny() {
 
 lean() {
   cd "$root/lean"
-  passes "Lean checks the booking proofs" lake build
+  passes_with "Lean checks the booking proofs" "Build completed successfully" lake build
+  passes_with "Lean shows book_safe's goals" "case isFalse" lake env lean Goals.lean
   fails_with "Lean rejects a false theorem" "unsolved goals" lake env lean Rejected.lean
 }
 

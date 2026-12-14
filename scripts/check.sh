@@ -124,6 +124,8 @@ kani() {
   passes "the unit test passes" cargo test --quiet
   fails_with "Kani finds the refund overflow" "Failed Checks: attempt to multiply with overflow" \
     cargo kani --harness proofs::refund_never_exceeds_price --exact
+  fails_with "Kani plays back the refund overflow's counterexample" "kani::concrete_playback_run" \
+    cargo kani --harness proofs::refund_never_exceeds_price --exact -Z concrete-playback --concrete-playback=print
   passes_with "Kani proves the fixed refund" "VERIFICATION:- SUCCESSFUL" \
     cargo kani --harness proofs::fixed_refund_never_exceeds_price --exact
 }

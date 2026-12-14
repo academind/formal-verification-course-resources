@@ -100,8 +100,8 @@ quint() {
 
 dafny() {
   cd "$root/dafny"
-  passes "Dafny proves Abs" command dafny verify Abs.dfy
-  passes "Dafny proves Book and CountBooked" command dafny verify Booking.dfy
+  passes_with "Dafny proves Abs" "1 verified, 0 errors" command dafny verify Abs.dfy
+  passes_with "Dafny proves Book and CountBooked" "3 verified, 0 errors" command dafny verify Booking.dfy
   fails_with "Dafny rejects the off-by-one booking" "a postcondition could not be proved" \
     command dafny verify BookingBug.dfy
   fails_with "Dafny needs a loop invariant" "a postcondition could not be proved" \
@@ -117,14 +117,15 @@ lean() {
 kani() {
   cd "$root/kani"
   passes "the unit test passes" cargo test --quiet
-  fails_with "Kani finds the refund overflow" "attempt to multiply with overflow" \
-    cargo kani --harness refund_never_exceeds_price
-  passes "Kani proves the fixed refund" cargo kani --harness fixed_refund_never_exceeds_price
+  fails_with "Kani finds the refund overflow" "Failed Checks: attempt to multiply with overflow" \
+    cargo kani --harness proofs::refund_never_exceeds_price --exact
+  passes_with "Kani proves the fixed refund" "VERIFICATION:- SUCCESSFUL" \
+    cargo kani --harness proofs::fixed_refund_never_exceeds_price --exact
 }
 
 verus() {
   cd "$root/verus"
-  passes "Verus proves book" command verus booking.rs
+  passes_with "Verus proves book" "2 verified, 0 errors" command verus booking.rs
   fails_with "Verus rejects the off-by-one booking" "postcondition not satisfied" command verus booking_bug.rs
 }
 

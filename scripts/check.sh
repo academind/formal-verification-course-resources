@@ -111,8 +111,12 @@ dafny() {
 lean() {
   cd "$root/lean"
   passes_with "Lean checks the booking proofs" "Build completed successfully" lake build
-  passes_with "Lean shows book_safe's goals" "case isFalse" lake env lean Goals.lean
+  passes_with "Lean shows book_safe's goals" "⊢ v.booked + 1 ≤ v.seats" lake env lean Goals.lean
+  passes_with "Lean lists the axioms the proofs use" "'bookMany_safe' depends on axioms: [propext, Quot.sound]" \
+    lake env lean Axioms.lean
   fails_with "Lean rejects a false theorem" "unsolved goals" lake env lean Rejected.lean
+  fails_with "Lean records the rejected theorem as sorry" "'book_always_succeeds' depends on axioms: [propext, sorryAx" \
+    lake env lean Rejected.lean
 }
 
 kani() {

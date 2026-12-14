@@ -7,4 +7,5 @@ theorem book_safe_goals (v : Venue) (h : Safe v) : Safe (book v) := by
   split
   trace_state
   all_goals simp_all
+  trace_state
   all_goals omega

@@ -150,6 +150,12 @@ book_from_js() {
   return "$status"
 }
 
+source_lines() {
+  local lines
+  lines="$(find "$1/$2" -type f \( -name '*.lean' -o -name '*.c' -o -name '*.cpp' -o -name '*.h' \) -exec cat {} + | wc -l)"
+  printf '%s: %s lines\n' "$2" "$lines"
+}
+
 lean() {
   cd "$root/lean"
   passes_with "Lean checks the booking proofs" "Build completed successfully" lake build
@@ -174,6 +180,14 @@ lean() {
   fails_with "Lean finds no proof that six booked of five seats is Safe" "is false" lake env lean ValuesRejected.lean
   fails_with "Lean's decide reports the proposition for six of five false" "Tactic \`decide\` proved that the proposition" \
     lake env lean ValuesRejected.lean
+  local lean_src
+  lean_src="$(mktemp -d)"
+  passes "Git fetches Lean's source at the course's toolchain" \
+    git clone --quiet --depth 1 --branch "$(cut -d: -f2 lean-toolchain)" https://github.com/leanprover/lean4.git "$lean_src"
+  passes_with "Lean's kernel is 7556 lines" "src/kernel: 7556 lines" source_lines "$lean_src" src/kernel
+  passes_with "Lean's elaborator is 77465 lines" "src/Lean/Elab: 77465 lines" source_lines "$lean_src" src/Lean/Elab
+  passes_with "Lean's src/Lean is 288788 lines" "src/Lean: 288788 lines" source_lines "$lean_src" src/Lean
+  passes_with "Lean's whole source is 775701 lines" "src: 775701 lines" source_lines "$lean_src" src
 }
 
 liquid() {

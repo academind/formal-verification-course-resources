@@ -15,6 +15,10 @@ env:
   VERUS_RELEASE: release/0.2026.11.29.f823b28
   VERUS_RUST: 1.100.0
   HYPOTHESIS_VERSION: 6.170.27
+  GHC_VERSION: 9.14.1
+  CABAL_VERSION: 3.16.1.0
+  LIQUIDHASKELL_VERSION: 0.9.14.1.2
+  Z3_VERSION: 4.15.4
 
 jobs:
   tla:
@@ -70,6 +74,30 @@ jobs:
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - run: scripts/check.sh lean
+
+  liquid:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: haskell-actions/setup@v2
+        id: haskell
+        with:
+          ghc-version: ${{ env.GHC_VERSION }}
+          cabal-version: ${{ env.CABAL_VERSION }}
+      - run: |
+          gh release download "z3-$Z3_VERSION" --repo Z3Prover/z3 --pattern "z3-$Z3_VERSION-x64-glibc-2.39.zip" --output "$RUNNER_TEMP/z3.zip"
+          unzip -q "$RUNNER_TEMP/z3.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/z3-$Z3_VERSION-x64-glibc-2.39/bin" >> "$GITHUB_PATH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.haskell.outputs.cabal-store }}
+          key: cabal-store-${{ env.GHC_VERSION }}-liquidhaskell-${{ env.LIQUIDHASKELL_VERSION }}
+      - run: |
+          cabal update
+          cabal install --lib "liquidhaskell-$LIQUIDHASKELL_VERSION" --package-env liquidhaskell
+      - run: scripts/check.sh liquid
 
   kani:
     runs-on: ubuntu-24.04

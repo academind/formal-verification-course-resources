@@ -74,6 +74,16 @@ tla() {
     java -cp "$TLA2TOOLS" tlc2.TLC -config seats/two-customers-two-seats.cfg LastSeat.tla
   fails_with "TLC finds overbooking with three customers and two seats" "Invariant NoOverbooking is violated" \
     java -cp "$TLA2TOOLS" tlc2.TLC -config seats/three-customers-two-seats.cfg LastSeat.tla
+  pair "two customers" two-customers "15 states generated, 13 distinct states found"
+  pair "three customers" three-customers "106 states generated, 69 distinct states found"
+  fails_with "TLC prints the race's trace with three customers on one seat" \
+    "trace: Check(alice) -> Check(bob) -> Book(alice) -> Book(bob), booked = {alice, bob}" \
+    with_trace java -cp "$TLA2TOOLS" tlc2.TLC -config seats/three-customers-one-seat.cfg LastSeat.tla
+}
+
+pair() {
+  passes_with "TLC finds two customers who both saw the seat free in every overbooking with $1" "$3" \
+    java -cp "$TLA2TOOLS" tlc2.TLC -config "pair/$2.cfg" Overbooking.tla
 }
 
 with_trace() {

@@ -168,7 +168,7 @@ lean() {
   passes_with "Lean lists the axioms the proofs use" "'bookMany_safe' depends on axioms: [propext, Quot.sound]" \
     lake env lean Axioms.lean
   fails_with "Lean rejects a false theorem" "unsolved goals" lake env lean Rejected.lean
-  fails_with "Lean records the rejected theorem as sorry" "'book_always_succeeds' depends on axioms: [propext, sorryAx" \
+  fails_with "Lean records the rejected theorem as sorry" "'book_always_succeeds' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]" \
     lake env lean Rejected.lean
   fails_with "Lean names the open case after Decidable's isFalse" "case isFalse" lake env lean Rejected.lean
   fails_with "Lean marks split's unnamed hypothesis inaccessible" "h✝ : ¬v.booked < v.seats" lake env lean Rejected.lean

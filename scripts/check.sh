@@ -154,6 +154,9 @@ lean() {
   cd "$root/lean"
   passes_with "Lean checks the booking proofs" "Build completed successfully" lake build
   passes_with "Lean shows book_safe's goals" "⊢ v.booked + 1 ≤ v.seats" lake env lean Goals.lean
+  passes_with "Lean shows bookMany_safe's generalized ih" "ih : ∀ (v : Venue), Safe v → Safe (bookMany n v)" \
+    lake env lean Goals.lean
+  passes_with "Lean turns bookMany 0 v into v" "⊢ Safe v" lake env lean Goals.lean
   passes_with "Lean lists the axioms book_safe uses" "'book_safe' depends on axioms: [propext, Quot.sound]" \
     lake env lean Axioms.lean
   passes_with "Lean lists the axioms the proofs use" "'bookMany_safe' depends on axioms: [propext, Quot.sound]" \

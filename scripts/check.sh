@@ -164,6 +164,9 @@ lean() {
   fails_with "Lean names the open case after Decidable's isFalse" "case isFalse" lake env lean Rejected.lean
   fails_with "Lean marks split's unnamed hypothesis inaccessible" "h✝ : ¬v.booked < v.seats" lake env lean Rejected.lean
   fails_with "Lean leaves False to prove in the full venue's case" "⊢ False" lake env lean Rejected.lean
+  passes_with "Lean types Safe as a proposition" "Safe (v : Venue) : Prop" lake env lean Claims.lean
+  passes_with "Lean types book_safe as a proof of Safe (book v)" "book_safe (v : Venue) (h : Safe v) : Safe (book v)" \
+    lake env lean Claims.lean
   passes "Lean proves that three booked of five seats is Safe and six of five is not" lake env lean Values.lean
   fails_with "Lean finds no proof that six booked of five seats is Safe" "is false" lake env lean ValuesRejected.lean
   fails_with "Lean's decide reports the proposition for six of five false" "Tactic \`decide\` proved that the proposition" \

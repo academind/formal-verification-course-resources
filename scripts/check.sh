@@ -112,6 +112,8 @@ dafny() {
     command dafny verify CountBookedWeakInvariant.dfy
   passes_with "Dafny accepts a Book that never books under newBooked <= seats alone" "1 verified, 0 errors" \
     command dafny verify BookingWeakContract.dfy
+  passes_with "Dafny accepts a Book that reports a booking it never made under newBooked <= seats alone" "1 verified, 0 errors" \
+    command dafny verify BookingWeakClaimsSuccess.dfy
   passes_with "Dafny accepts a Book that never books under the full contract" "1 verified, 0 errors" \
     command dafny verify BookingNeverBooks.dfy
   fails_with "Dafny rejects a Book that reports a booking it never made" "a postcondition could not be proved" \

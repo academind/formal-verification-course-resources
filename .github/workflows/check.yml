@@ -10,6 +10,7 @@ env:
   QUINT_VERSION: 0.35.0
   QUINT_EVALUATOR: v0.8.0
   DAFNY_VERSION: 4.11.0
+  BIGNUMBER_VERSION: 11.1.5
   KANI_VERSION: 0.68.0
   VERUS_RELEASE: release/0.2026.11.29.f823b28
   VERUS_RUST: 1.100.0
@@ -55,6 +56,10 @@ jobs:
       - uses: dafny-lang/setup-dafny-action@v1.9.1
         with:
           dafny-version: ${{ env.DAFNY_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: npm install --no-save --prefix dafny "bignumber.js@$BIGNUMBER_VERSION"
       - run: scripts/check.sh dafny
 
   lean:

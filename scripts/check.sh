@@ -108,6 +108,8 @@ dafny() {
     command dafny verify Caller.dfy
   passes_with "Dafny accepts a call that meets Book's precondition" "1 verified, 0 errors" \
     command dafny verify CallerOk.dfy
+  passes_with "JavaScript calls the compiled Book with booked 2 and seats 1, and nothing stops it" \
+    "Book(2, 1) returned newBooked = 2, ok = false" book_from_js
   fails_with "Dafny needs a loop invariant" "a postcondition could not be proved" \
     command dafny verify CountBookedNoInvariant.dfy
   fails_with "Dafny rejects an invariant the loop body does not keep" "this invariant could not be proved to be maintained by the loop" \
@@ -120,6 +122,16 @@ dafny() {
     command dafny verify BookingNeverBooks.dfy
   fails_with "Dafny rejects a Book that reports a booking it never made" "a postcondition could not be proved" \
     command dafny verify BookingClaimsSuccess.dfy
+}
+
+book_from_js() {
+  local out status
+  out="$(mktemp -d)"
+  command dafny translate js --include-runtime --output "$out/Booking.js" Booking.dfy &&
+    cat "$out/Booking.js" CallBook.js | node
+  status=$?
+  rm -rf "$out"
+  return "$status"
 }
 
 lean() {

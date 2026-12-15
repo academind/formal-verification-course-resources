@@ -106,6 +106,8 @@ dafny() {
     command dafny verify BookingBug.dfy
   fails_with "Dafny rejects a call that breaks Book's precondition" "a precondition for this call could not be proved" \
     command dafny verify Caller.dfy
+  passes_with "Dafny accepts a call that meets Book's precondition" "1 verified, 0 errors" \
+    command dafny verify CallerOk.dfy
   fails_with "Dafny needs a loop invariant" "a postcondition could not be proved" \
     command dafny verify CountBookedNoInvariant.dfy
   fails_with "Dafny rejects an invariant the loop body does not keep" "this invariant could not be proved to be maintained by the loop" \

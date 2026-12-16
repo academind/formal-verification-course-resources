@@ -36,3 +36,16 @@ mod proofs {
         assert!(refund_cents_fixed(price, percent) <= price);
     }
 }
+
+#[cfg(test)]
+mod properties {
+    use super::*;
+    use proptest::prelude::*;
+
+    proptest! {
+        #[test]
+        fn refund_never_exceeds_price(price in 0u32..=1_000_000, percent in 0u32..=100) {
+            prop_assert!(refund_cents(price, percent) <= price);
+        }
+    }
+}

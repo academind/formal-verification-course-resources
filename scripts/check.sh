@@ -229,6 +229,8 @@ kani() {
     cargo kani --harness proofs::refund_never_exceeds_price --exact -Z concrete-playback --concrete-playback=print
   passes_with "Kani proves the fixed refund" "VERIFICATION:- SUCCESSFUL" \
     cargo kani --harness proofs::fixed_refund_never_exceeds_price --exact
+  passes_with "proptest finds no refund above a ticket price" "test properties::refund_never_exceeds_price ... ok" \
+    cargo test -- --exact properties::refund_never_exceeds_price
 }
 
 verus() {

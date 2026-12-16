@@ -186,8 +186,12 @@ lean() {
     lake env lean TaxCliff.lean
   passes_with "Lean accepts the unproved booking file with a warning for each sorry" 'declaration uses `sorry`' \
     lake env lean Unproved.lean
+  passes_with "Lean accepts the proved booking file with no sorry: book_safe rests only on propext and Quot.sound" "'book_safe' depends on axioms: [propext, Quot.sound]" \
+    lake env lean Proved.lean
+  passes_with "Lean accepts the proved booking file with no sorry: bookMany_safe rests only on propext and Quot.sound" "'bookMany_safe' depends on axioms: [propext, Quot.sound]" \
+    lake env lean Proved.lean
   passes_with "Lean accepts a theorem that proves only True, resting on no axioms" "'book_safe_placeholder' does not depend on any axioms" \
-    lake env lean Placeholder.lean
+    lake env lean Proved.lean
   passes_with "Lean proves the misstated Fermat's Last Theorem false with a = b = c = 0 and n = 3" "'misstated_fermat_is_false' does not depend on any axioms" \
     lake env lean FermatMisstated.lean
   local lean_src

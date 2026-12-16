@@ -64,6 +64,8 @@ tla() {
     with_trace java -cp "$TLA2TOOLS" tlc2.TLC -config LastSeat.cfg LastSeat.tla
   passes_with "TLC checks the fixed booking" "No error has been found." \
     java -cp "$TLA2TOOLS" tlc2.TLC -config LastSeatFixed.cfg LastSeatFixed.tla
+  passes_with "TLC accepts the weak invariant TypeOK on the racy booking" "No error has been found." \
+    java -cp "$TLA2TOOLS" tlc2.TLC -config WeakSpec.cfg WeakSpec.tla
   counts "one customer" customers-1 "3 states generated, 3 distinct states found"
   counts "two customers" customers-2 "15 states generated, 13 distinct states found"
   counts "three customers" customers-3 "106 states generated, 69 distinct states found"
@@ -182,6 +184,12 @@ lean() {
     lake env lean ValuesRejected.lean
   passes_with "Lean computes the 2025 credit at the investment income limit and one dollar over" "(8046, 0)" \
     lake env lean TaxCliff.lean
+  passes_with "Lean accepts the unproved booking file with a warning for each sorry" "declaration uses" \
+    lake env lean Unproved.lean
+  passes_with "Lean accepts a theorem that proves only True, resting on no axioms" "'book_safe_placeholder' does not depend on any axioms" \
+    lake env lean Placeholder.lean
+  passes_with "Lean proves the misstated Fermat's Last Theorem false with a = b = c = 0 and n = 3" "misstated_fermat_is_false" \
+    lake env lean FermatMisstated.lean
   local lean_src
   lean_src="$(mktemp -d)"
   passes "Git fetches Lean's source at the course's toolchain" \

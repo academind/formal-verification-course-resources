@@ -180,6 +180,8 @@ lean() {
   fails_with "Lean finds no proof that six booked of five seats is Safe" "is false" lake env lean ValuesRejected.lean
   fails_with "Lean's decide reports the proposition for six of five false" "Tactic \`decide\` proved that the proposition" \
     lake env lean ValuesRejected.lean
+  passes_with "Lean computes the 2025 credit at the investment income limit and one dollar over" "(8046, 0)" \
+    lake env lean TaxCliff.lean
   local lean_src
   lean_src="$(mktemp -d)"
   passes "Git fetches Lean's source at the course's toolchain" \
